@@ -1,11 +1,12 @@
-FROM python:3.13.8-slim
-WORKDIR /main
-COPY . /main
-RUN pip install --no-cache-dir -r requirements.txt
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm test && npm run build
 
-# Inject SEO / Open Graph meta into Streamlit's served index.html so social
-# crawlers (which don't execute JS) can read the share-card tags.
-RUN python -c "import streamlit, pathlib; idx = pathlib.Path(streamlit.__file__).parent / 'static' / 'index.html'; tags = pathlib.Path('og_meta.html').read_text(encoding='utf-8'); html = idx.read_text(encoding='utf-8'); idx.write_text(html.replace('</head>', tags + '</head>', 1), encoding='utf-8')"
-
-EXPOSE ${PORT}
-CMD ["sh", "-c", "streamlit run app.py --server.port=8501 --server.address=0.0.0.0 --client.showErrorDetails=false"]
+FROM nginx:alpine
+ENV PORT=8501
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 8501

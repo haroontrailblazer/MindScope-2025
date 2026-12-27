@@ -1,566 +1,114 @@
-<div align="center">
+# MindScope
 
-# 🧠 MindScope-2025
+A private two-week check-in for mood and worry. It asks the PHQ-9 (depression) and GAD-7 (anxiety) questions one at a time while dawn breaks over a lake, then gives you scores a doctor will recognise along with a few next steps.
 
-### AI-Powered Mental Wellbeing Assessment
+It also has a small machine learning model, trained on 12,031 real people, that estimates how common symptoms of depression are among adults with days like yours: their sleep, work, money and health. Open `#model` to change the answers and watch it think.
 
-*An end-to-end machine learning application that turns clinically validated depression and anxiety screening into a calm, guided, and explainable risk assessment.*
+It is a TypeScript app that runs entirely in the browser. There is no server, account, tracking or storage.
 
-![Python](https://img.shields.io/badge/Python-3.8+-3776AB?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?logo=scikit-learn&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)
-![Render](https://img.shields.io/badge/Render-Deployed-46E3B7?logo=render&logoColor=white)
-![License](https://img.shields.io/badge/License-Open%20Source-2E2A24)
-![Status](https://img.shields.io/badge/Status-Production%20Ready-7C9473)
+![MindScope home screen](assets/og-image.png)
 
-![MindScope Banner](https://github.com/user-attachments/assets/93d0677b-9de0-4260-b141-fd0994a110fd)
+> **MindScope is an educational project. It is not a medical device or a diagnosis.**
+> If you are in crisis: India, call **14416** (Tele-MANAS, 24 hours) or **112**. US, call or text **988**. UK, call **116 123**. Elsewhere, see [findahelpline.com](https://findahelpline.com).
 
-</div>
+## Run it
 
-> **MindScope-2025** combines the **PHQ-9** (depression) and **GAD-7** (anxiety) screening instruments with a trained **Random Forest** classifier to deliver a confidential, evidence-based reflection on mental wellbeing — wrapped in a polished, guided, step-by-step web experience.
-
----
-
-## 📑 Table of Contents
-
-1. [Overview](#-overview)
-2. [Flow at a Glance](#-flow-at-a-glance)
-3. [Key Features](#-key-features)
-4. [System Architecture](#-system-architecture)
-5. [Core Flows](#-core-flows)
-7. [Clinical Scales & Risk Logic](#-clinical-scales--risk-logic)
-8. [Dataset](#-dataset)
-9. [Machine Learning](#-machine-learning)
-10. [Technology Stack](#-technology-stack)
-11. [Project Structure](#-project-structure)
-12. [Getting Started](#-getting-started)
-13. [Usage & Test Cases](#-usage--test-cases)
-14. [Personalized Guidance](#-personalized-guidance)
-15. [Roadmap](#-roadmap)
-16. [Privacy & Security](#-privacy--security)
-17. [Disclaimers & Crisis Resources](#-disclaimers--crisis-resources)
-18. [Resources](#-resources)
-19. [License](#-license)
-
----
-
-## 🌍 Overview
-
-MindScope-2025 is a complete demonstration of the **machine learning lifecycle** — from raw data to a deployed, user-facing product:
-
-> **Data acquisition → cleaning → exploratory analysis → modeling → serialization → application → containerization → cloud deployment.**
-
-Rather than stopping at a notebook, the project ships a **production web app**. A user answers a short, guided questionnaire; the app scores their responses against standardized clinical thresholds, feeds an engineered feature vector to a trained model, and returns a **risk band (Low / Moderate / High)** with a confidence score and **personalized, actionable guidance**.
-
-The interface is intentionally calm — a *Warm Wellness* design system with a guided wizard — because the subject matter is sensitive and the goal is reflection, not alarm.
-
----
-
-## 🗺️ Flow at a Glance
-
-A single end-to-end view of the project — from the public dataset (offline modeling) all the way to a live prediction in the user's browser. This text diagram renders everywhere, including plain Markdown viewers.
-
-```text
-        ╔══════════════════════════════════════════╗
-        ║M I N D S C O P E   data > model > decision║
-        ╚══════════════════════════════════════════╝
-
-   PHASE 1  —  DATA SCIENCE & MODELING   (offline, run once)
-
-   ┌──────────────────────────────────────┐
-   │        Kaggle Dataset  (CSV)         │   Global Mental Health 2025
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │          Clean + Preprocess          │   pandas · numpy
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │            EDA + Insights            │   Jupyter notebook
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │         Feature Engineering          │   encode + clinical thresholds
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │       Train + Compare 3 Models       │   LogReg · Decision Tree · Forest
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │       Select + Save Best Model       │   joblib .pkl  ->  Random Forest
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   PHASE 2  —  APPLICATION & INFERENCE   (every user session)
-
-   ┌──────────────────────────────────────┐
-   │          User Opens Web App          │   Streamlit · Docker · Render
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │         Guided 4-Step Wizard         │   Basics > PHQ-9 > GAD-7 > Lifestyle
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │     Encode -> 12-Feature Vector      │
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │      Predict Risk + Confidence       │   Random Forest model
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │     Risk:  Low / Moderate / High     │
-   └──────────────────────────────────────┘
-                       │
-                       ▼
-   ┌──────────────────────────────────────┐
-   │   Results + Personalized Guidance    │
-   └──────────────────────────────────────┘
-```
-
----
-
-## ✨ Key Features
-
-| Capability | Description |
-|---|---|
-| 🩺 **Clinically grounded** | Built on validated PHQ-9 and GAD-7 instruments with standard severity thresholds |
-| 🤖 **Explainable ML** | Random Forest risk classifier with a transparent, reproducible training pipeline |
-| 🧭 **Guided wizard** | A four-step assessment (Basics → Depression → Anxiety → Lifestyle) with live scoring |
-| 📊 **Visual results** | Risk banner, metric cards, and interactive PHQ-9 / GAD-7 gauges |
-| 💬 **Personalized guidance** | 65+ tailored recommendations mapped to the assessed risk level |
-| 🔒 **Privacy-first** | Session-only processing — nothing is stored, tracked, or transmitted to third parties |
-| 🐳 **Portable & deployed** | Containerized with Docker and deployed on Render |
-
----
-
-## 🏗️ System Architecture
-
-> Thick arrows are the primary user path; dotted arrows load the trained model artifacts. Each tier is colour-coded.
-
-```mermaid
-flowchart TB
-    subgraph userT["USER TIER"]
-        U["Person<br/>taking the assessment"]
-    end
-
-    subgraph appT["PRESENTATION TIER — Streamlit on Render"]
-        UI["app.py · guided wizard<br/>Warm Wellness UI"]
-        Home["Home"]
-        Wiz["Assessment Wizard<br/>4 steps"]
-        Res["Results dashboard"]
-        Abt["About"]
-    end
-
-    subgraph logicT["INFERENCE TIER — Python"]
-        Score["Score PHQ-9 / GAD-7"]
-        Enc["Encode features"]
-        Pred["Predict risk"]
-        Guide["Map guidance"]
-    end
-
-    subgraph artT["MODEL ARTIFACTS — joblib"]
-        M1[("best_risk_model.pkl")]
-        M2[("encoders.pkl")]
-        M3[("feature_cols.pkl")]
-    end
-
-    subgraph offT["OFFLINE TRAINING — run once"]
-        CSV[["Kaggle CSV dataset"]]
-        Train["02_model_training.py"]
-    end
-
-    U ==>|HTTPS| UI
-    UI --> Home & Wiz & Res & Abt
-    Wiz ==>|responses| Score
-    Score ==> Enc ==> Pred ==> Guide
-    Guide ==>|risk + tips| Res
-    Enc -.->|load| M2
-    Pred -.->|load| M1 & M3
-    CSV ==> Train
-    Train -.->|export| M1 & M2 & M3
-
-    classDef tUser fill:#EEF3E9,stroke:#5F7A57,color:#2E3A24
-    classDef tApp fill:#FBF0E6,stroke:#C2703D,color:#7E3F1A
-    classDef tLogic fill:#F3F7EF,stroke:#7C9473,color:#2E3A24
-    classDef tData fill:#FCF6E9,stroke:#B8924A,color:#5C4710
-    classDef tOff fill:#F1ECE3,stroke:#8A7A66,color:#3D3326
-
-    class U tUser
-    class UI,Home,Wiz,Res,Abt tApp
-    class Score,Enc,Pred,Guide tLogic
-    class M1,M2,M3 tData
-    class CSV,Train tOff
-```
-
----
-
-## 🔄 Core Flows
-
-### 1. Machine Learning Lifecycle — training path
-
-```mermaid
-flowchart LR
-    A(["Kaggle Dataset<br/>Global Mental Health 2025"]) ==> B["Clean + Preprocess<br/>pandas · numpy"]
-    B ==> C["EDA + Insights<br/>Jupyter"]
-    C ==> D["Feature Engineering<br/>encode + clinical thresholds"]
-    D ==> E{{"Train + Compare<br/>LogReg · Tree · Forest"}}
-    E ==> F["Select Best<br/>Random Forest"]
-    F ==> G[("Serialize .pkl<br/>joblib")]
-    G ==> H(["Deployed app<br/>Docker · Render"])
-
-    classDef start fill:#EEF3E9,stroke:#5F7A57,color:#2E3A24
-    classDef proc fill:#F3F7EF,stroke:#7C9473,color:#2E3A24
-    classDef task fill:#FBF0E6,stroke:#C2703D,color:#7E3F1A
-    classDef store fill:#FCF6E9,stroke:#B8924A,color:#5C4710
-    classDef ok fill:#E7F0DF,stroke:#5F7A57,color:#2E3A24
-
-    class A start
-    class B,C,D,F proc
-    class E task
-    class G store
-    class H ok
-```
-
-**Stage-by-stage explanation**
-
-| # | Stage | What happens | Tools |
-|---|---|---|---|
-| 1 | **Data Acquisition** | Source the *Global Mental Health Dataset 2025* (synthetic, patient-level records) from Kaggle. | Kaggle |
-| 2 | **Cleaning & Preprocessing** | Handle missing values (median/mode imputation), normalize types, and validate ranges. | pandas, numpy |
-| 3 | **Exploratory Data Analysis** | Examine distributions, correlations (PHQ-9 vs GAD-7), and lifestyle relationships to surface insight. | Jupyter, matplotlib, seaborn |
-| 4 | **Feature Engineering** | Derive `Depression_Level`, `Anxiety_Level`, and `Risk_Level` from clinical thresholds; encode categoricals with `LabelEncoder`. | scikit-learn |
-| 5 | **Model Training** | Train and compare three classifiers under a fixed train/test split. | scikit-learn |
-| 6 | **Model Selection** | Select the best performer by test accuracy — **Random Forest**. | scikit-learn |
-| 7 | **Serialization** | Persist the model, encoders, and feature schema as `.pkl` artifacts for fast inference. | joblib |
-| 8 | **Application** | Serve a guided, interactive assessment that loads the artifacts and runs predictions. | Streamlit |
-| 9 | **Containerization** | Package the app and its dependencies into a reproducible image. | Docker |
-| 10 | **Deployment** | Publish the container as a public web service. | Render |
-
-### 2. Assessment & Prediction — inference path
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as User
-    participant W as Wizard · app.py
-    participant S as Scorer
-    participant E as Encoders
-    participant M as Random Forest
-    participant G as Guidance
-
-    U->>+W: complete Steps 1 to 4
-    Note over W: answers preserved across steps
-    W->>S: sum PHQ-9 (0 to 27) and GAD-7 (0 to 21)
-    S-->>W: severity bands
-    W->>+E: encode categoricals (saved LabelEncoders)
-    E-->>-W: 12-feature vector
-    W->>+M: predict(features)
-    M-->>-W: risk = Low / Moderate / High
-    M-->>W: predict_proba gives confidence
-    W->>+G: map risk to recommendations
-    G-->>-W: personalized tips
-    W-->>-U: Results — risk, gauges, guidance
-```
-
-The model consumes a **12-feature vector**:
-
-`Age` · `Gender` · `Depression_Score (PHQ-9)` · `Anxiety_Score (GAD-7)` · `Stress_Level` · `Sleep_Hours` · `Physical_Activity` · `Chronic_Illness` · `Mental_Health_History` · `Treatment` · `Days_of_Treatment` · `Work_Status`
-
-> 🛡️ **Robust by design:** encoding falls back gracefully for inclusive options not present in the training set (e.g. additional gender or work-status choices), so the app never crashes on valid user input.
-
-### 3. Risk Decision Logic
-
-```mermaid
-flowchart TD
-    S(["PHQ-9 + GAD-7 scored"]) ==> R["risk = (PHQ-9 + GAD-7) / 2"]
-    R ==> Q1{"risk under 5 ?"}
-    Q1 -->|Yes| Low(["LOW RISK<br/>maintenance + wellness tips"])
-    Q1 -->|No| Q2{"risk under 12 ?"}
-    Q2 -->|Yes| Mod(["MODERATE RISK<br/>intervention strategies"])
-    Q2 -->|No| High(["HIGH RISK<br/>professional help + crisis resources"])
-
-    classDef start fill:#EEF3E9,stroke:#5F7A57,color:#2E3A24
-    classDef decision fill:#FCF6E9,stroke:#B8924A,color:#5C4710
-    classDef low fill:#E7F0DF,stroke:#5F7A57,color:#2E3A24
-    classDef mod fill:#FBF0E6,stroke:#C2703D,color:#7E3F1A
-    classDef high fill:#FBE9E4,stroke:#B5462C,color:#7E2C1A
-
-    class S start
-    class R,Q1,Q2 decision
-    class Low low
-    class Mod mod
-    class High high
-```
-
----
-
-## 📐 Clinical Scales & Risk Logic
-
-### PHQ-9 — Depression Severity
-
-| Score | Level |
-|---|---|
-| 0–4 | Minimal |
-| 5–9 | Mild |
-| 10–14 | Moderate |
-| 15–19 | Moderately Severe |
-| 20–27 | Severe |
-
-### GAD-7 — Anxiety Severity
-
-| Score | Level |
-|---|---|
-| 0–4 | Minimal |
-| 5–9 | Mild |
-| 10–14 | Moderate |
-| 15–21 | Severe |
-
-### Combined Risk Level
-
-The training labels (and the model's target) are derived from the mean of the two scores:
-
-```text
-risk_value = (Depression_Score + Anxiety_Score) / 2
-
-risk_value < 5    → Low
-5 ≤ risk_value < 12 → Moderate
-risk_value ≥ 12   → High
-```
-
----
-
-## 📊 Dataset
-
-| Property | Detail |
-|---|---|
-| **Source** | Global Mental Health Dataset 2025 (Kaggle) |
-| **Type** | Synthetic, patient-level records |
-| **Volume** | 2,500+ samples |
-| **Features** | Demographic + clinical + lifestyle indicators |
-| **Targets** | Depression Level, Anxiety Level, Risk Level (engineered) |
-| **Use** | Educational and research purposes only |
-
-**Raw features:** Age, Gender, Country, Depression_Score, Anxiety_Score, Stress_Level, Sleep_Hours, Physical_Activity, Chronic_Illness, Mental_Health_History, Treatment, Days_of_Treatment, Work_Status, Outcome.
-
----
-
-## 🤖 Machine Learning
-
-### Models Compared
-
-| Model | Role | Approx. Test Accuracy |
-|---|---|---|
-| Logistic Regression | Linear baseline | ~78% |
-| Decision Tree | Interpretable | ~82% |
-| **Random Forest** | **Selected model** | **~85%** |
-
-### Selected Model Performance
-
-```text
-Best Model: Random Forest Classifier
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Train Accuracy : 95.2%
-Test Accuracy  : 85.3%
-Precision      : 0.84
-Recall         : 0.85
-F1-Score       : 0.84
-```
-
-**Evaluation:** Accuracy, Precision, Recall, F1-Score, and Confusion Matrix — used to compare models and select the strongest, most generalizable approach.
-
----
-
-## 🧰 Technology Stack
-
-| Layer | Technology |
-|---|---|
-| **Web / UI** | Streamlit, custom CSS design system, Phosphor Icons, Plotly |
-| **Language** | Python 3.8+ |
-| **ML Framework** | scikit-learn (Random Forest, Logistic Regression, Decision Tree) |
-| **Data** | pandas, numpy |
-| **Notebooks / EDA** | Jupyter, matplotlib, seaborn |
-| **Serialization** | joblib |
-| **Packaging** | Docker |
-| **Deployment** | Render |
-
----
-
-## 🗂️ Project Structure
-
-```text
-MindScope-2025/
-├─ Data/
-│  ├─ 01_Data_Cleaning.ipynb              # cleaning + EDA notebook
-│  └─ Global_Mental_Health_Dataset_2025.csv
-│
-├─ models/                               # generated by the training script
-│  ├─ best_risk_model.pkl                # selected (Random Forest) classifier
-│  ├─ random_forest_model.pkl
-│  ├─ encoders.pkl                       # saved LabelEncoders
-│  └─ feature_cols.pkl                   # feature schema / order
-│
-├─ 02_model_training.py                  # trains, compares, and serializes models
-├─ app.py                                # Streamlit application (guided wizard)
-├─ Dockerfile                            # container definition
-├─ requirements.txt
-├─ .streamlit/config.toml                # theme configuration
-└─ README.md
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Python 3.8+
-- `pip`
-
-### 1. Clone & install
+Needs Node 22 or later.
 
 ```bash
-git clone https://github.com/haroontrailblazer/MindScope-2025.git
-cd MindScope-2025
-pip install -r requirements.txt
+npm install
+npm run dev      # start locally
+npm test         # scoring, safety and model tests
+npm run build    # type-check and build to dist/
+npm run data     # download the survey files and rebuild Data/nhanes.csv
+npm run train    # retrain and retest the model
 ```
 
-### 2. (Optional) Retrain the models
-
-The trained artifacts are included in `models/`. To regenerate them from the dataset:
-
-```bash
-python 02_model_training.py
-```
-
-### 3. Run the app
-
-```bash
-streamlit run app.py
-```
-
-Then open the local URL shown in your terminal (default `http://localhost:8501`).
-
-### 🐳 Run with Docker
+With Docker (also works as a Render Docker service):
 
 ```bash
 docker build -t mindscope .
 docker run -p 8501:8501 mindscope
 ```
 
-### ☁️ Deploy on Render
+`dist/` is a plain static site, so any static host works. The Docker image also sends a content security policy that stops the page from making network requests.
 
-This repository is deployment-ready. Create a new **Web Service** on Render, point it at the repo, and select the **Docker** runtime — the included `Dockerfile` handles the rest.
+## How a result is decided
 
-> **Live demo:** `https://<your-app>.onrender.com` *(replace with your deployed URL)*
+Each answer scores 0 to 3. The totals use the published cut-offs:
 
----
+| Scale | Minimal | Mild | Moderate | Moderately severe | Severe |
+|---|---|---|---|---|---|
+| PHQ-9 (0–27) | 0–4 | 5–9 | 10–14 | 15–19 | 20–27 |
+| GAD-7 (0–21) | 0–4 | 5–9 | 10–14 | – | 15–21 |
 
-## 🧪 Usage & Test Cases
+The overall level (Low, Moderate, High) is the **more cautious** of two checks:
 
-| Scenario | PHQ-9 | GAD-7 | Expected Result |
-|---|---|---|---|
-| **Low Risk** | ~2 | ~3 | Low Risk → maintenance & wellness tips |
-| **Moderate Risk** | ~12 | ~10 | Moderate Risk → intervention strategies |
-| **High Risk** | ~24 | ~18 | High Risk → professional help + crisis resources |
+1. **Average of both scores.** Under 5 is Low, under 12 is Moderate, otherwise High.
+2. **Higher single score.** 10 or more is at least Moderate, 15 or more is High. Averaging alone can hide one severe scale behind a calm one.
 
----
+**Any answer above "Not at all" to PHQ-9 question 9 (thoughts of death or self-harm) always puts crisis support first**, during the check-in and in the result. Tests cover this.
 
-## 💬 Personalized Guidance
+The model has no say in the level, and its estimate is left out when the answers call for support.
 
-Recommendations adapt to the assessed risk level:
+The combined level is this project's own rule, not a clinically validated measure. The two questionnaires are validated separately.
 
-| Risk | Categories | Focus |
-|---|---|---|
-| **Low** | 4 | Physical activity, sleep, mental wellness, lifestyle |
-| **Moderate** | 5 | Activity, sleep, social support, stress management, professional help |
-| **High** | 5 | Immediate actions, professional treatment, crisis support, daily wellness, self-care |
+## The model
 
----
+**Question:** of 100 adults with days like these, how many would score 10 or more on the PHQ-9, the usual cut-off for moderate symptoms of depression?
 
-## 🗺️ Roadmap
+**Data:** [NHANES](https://wwwn.cdc.gov/nchs/nhanes/), the public health survey run by the US CDC. `npm run data` downloads the original files and keeps adults aged 20 and over with a complete PHQ-9 and all ten answers. The rows carry no names or survey IDs. Please use them for statistics only, as the CDC asks.
 
-**Completed**
-- [x] PHQ-9 & GAD-7 guided screening wizard
-- [x] ML training pipeline with model comparison & selection
-- [x] Risk prediction with confidence score
-- [x] Personalized recommendation engine
-- [x] Visual results dashboard (gauges + metric cards)
-- [x] Crisis resources & disclaimers
-- [x] Dockerized deployment on Render
+**Inputs:** age, sex, sleep, bedtime, exercise, smoking, work, relationship, money for food and general health. It never sees a questionnaire answer or score.
 
-**Planned**
-- [ ] Dedicated EDA & model-analysis notebooks
-- [ ] Cross-validation & calibration studies
-- [ ] Assessment history & PDF report export
-- [ ] Multi-language support (Hindi, Tamil)
-- [ ] Wearable integration (Apple Health, Fitbit)
+**Method:** a penalised logistic regression written from scratch in TypeScript (`scripts/fit.ts`), with survey weights. The model is a sum of ten numbers, so the reasons shown in the app are exact, not approximations.
 
----
+| | |
+|---|---|
+| Trained on | 7,286 people surveyed 2017 to 2020 |
+| Tested on | 4,745 different people surveyed 2021 to 2023 |
+| **AUC on the later people** | **0.785** (95% interval 0.765 to 0.804; guessing is 0.5) |
+| Symptomatic people found in the top-rated fifth | 54% |
 
-## 🔐 Privacy & Security
+The same split with scikit-learn gave 0.786 for gradient boosting, 0.779 for plain logistic regression and 0.778 for a random forest, so the simple model gives nothing up.
 
-- **Local, session-based processing** — assessments are computed in-session for the result only
-- **No storage** — responses are not persisted
-- **No third-party transmission** and **no tracking cookies**
-- Assessments are **anonymous**
+Do the numbers come true? People from 2021 to 2023 in five equal groups, each scored by a model that never saw them:
 
----
+| | Lowest | Second | Middle | Fourth | Highest |
+|---|---|---|---|---|---|
+| Predicted | 2.9% | 5.1% | 8.1% | 13.4% | 31.9% |
+| Actual | 2.0% | 5.2% | 7.1% | 12.8% | 34.6% |
 
-## ⚠️ Disclaimers & Crisis Resources
+The app's model is then refitted on both waves and matched to the 2021 to 2023 rate.
 
-> **MindScope-2025 is an educational self-assessment tool. It is NOT a medical device, NOT a diagnosis, and NOT a substitute for evaluation by a licensed mental health professional.** The model is trained on a synthetic dataset.
+**Limits**
 
-**If you are in crisis, please reach out immediately:**
+- It finds patterns, not causes, and it describes groups, not a person.
+- It misses almost half of symptomatic people at the top-fifth cut, so it is no use as a screening test. The questionnaires do that job.
+- It underestimates people in their twenties (15% predicted, 19% actual). It works about equally well for women (0.78) and men (0.80).
+- Over 50% it overshot (60% predicted, 50% actual, only 102 people), so the app shows nothing higher than 50.
+- Everyone in the data lives in the United States.
+- The survey sorts people into the four food groups with ten questions. The app asks one question, worded after those groups, so that answer is an approximation.
+- Alternatives were compared on the later wave while the inputs were being chosen, so treat 0.785 as slightly optimistic.
 
-- 🚨 Emergency Services: **911 (US)** | **112 (India)**
-- ☎️ Suicide & Crisis Lifeline: **988 / 1-800-273-8255 (US)**
-- 💬 Crisis Text Line: **Text HOME to 741741**
-- 🇮🇳 AASRA / Befrienders (India): **9152987821**
+**Why the data changed.** The first version used the synthetic *Global Mental Health Dataset 2025*. Its lifestyle columns are unrelated to its scores: every model tried did no better than always guessing the commonest level. That file and its notebook are still in `Data/` for reference.
 
----
+## The scene
 
-## 📚 Resources
+The lake is one fragment shader drawn live in the browser. Its time of day follows your progress through the questions, not your answers, so it never passes judgement. It runs at 30 frames a second, lowers its resolution on slower devices, pauses off screen, holds still when reduced motion is on, and falls back to a still image without WebGL.
 
-**Assessment Scales**
-- [PHQ-9 Screeners](https://www.phqscreeners.com/)
-- [GAD-7 (ADAA)](https://adaa.org/gad-7)
+## Project layout
 
-**Mental Health Organizations**
-- [WHO — Mental Health](https://www.who.int/teams/mental-health-and-substance-use)
-- [NAMI (USA)](https://www.nami.org/)
-- [MIND (UK)](https://www.mind.org.uk/)
+```text
+src/lib/          questions, scoring, model, guidance, helplines, tests
+src/components/   Home, CheckIn, Results, ModelPage, Support, Scene
+src/lib/shader.ts the lake: a WebGL scene driven by check-in progress
+scripts/          prepare-data.ts, fit.ts, train.ts
+Data/             nhanes.csv, plus the original dataset and notebook
+```
 
-**Technical**
-- [Streamlit Docs](https://docs.streamlit.io/)
-- [scikit-learn](https://scikit-learn.org/)
-- [Plotly](https://plotly.com/python/)
+Helpline details live in `src/lib/support.ts`. Check them against each service's own website before every release.
 
----
+## License
 
-## 📄 License
-
-This project is open-source. See [`LICENSE`](./LICENSE) for details.
-
----
-
-<div align="center">
-
-**Built by [Haroon K M](https://haroontrailblazer.vercel.app)** ·
-[GitHub](https://github.com/haroontrailblazer) ·
-[Instagram](https://www.instagram.com/hendrix__trailblazer)
-
-*Last updated: June 17, 2026 · Version 2.0.0*
-
-</div>
+See [LICENSE](./LICENSE). Built by [Haroon K M](https://haroon.pro).
