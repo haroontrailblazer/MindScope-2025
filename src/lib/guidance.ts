@@ -1,4 +1,4 @@
-import type { Lifestyle } from './model'
+import type { Lifestyle } from './lifestyle'
 import type { Result } from './scoring'
 
 export interface Step {
@@ -28,7 +28,7 @@ export function headline(r: Result): Step {
   }
 }
 
-export function nextSteps(r: Result, life: Lifestyle): Step[] {
+export function nextSteps(r: Result, life: Partial<Lifestyle>): Step[] {
   const steps: Step[] = []
   if (r.selfHarm)
     steps.push(
@@ -39,13 +39,15 @@ export function nextSteps(r: Result, life: Lifestyle): Step[] {
     steps.push({ title: 'Book a doctor or therapist this week', body: 'Say you completed a PHQ-9 and GAD-7 and share both scores. They will know what the numbers mean.' })
   else if (r.level === 'Moderate')
     steps.push({ title: 'Consider a conversation with a professional', body: 'A doctor or counsellor can tell whether this is a rough patch or something to treat.' })
-  if (life.sleep < 6)
-    steps.push({ title: 'Protect your sleep first', body: `You are getting about ${life.sleep} hours. Try one fixed wake-up time every day, weekends included.` })
-  else if (life.sleep > 10)
-    steps.push({ title: 'Mention the long sleep', body: `About ${life.sleep} hours a night can be a symptom in itself. It is useful for a doctor to know.` })
-  if (life.activity === 'None' || life.activity === 'Low')
+  if (life.food !== undefined && life.food >= 2)
+    steps.push({ title: 'Get help with food', body: 'Running short wears anyone down. A food bank or community kitchen near you can take some of that weight.' })
+  if (life.sleep === 0)
+    steps.push({ title: 'Protect your sleep', body: 'You are getting under six hours. Try one fixed wake-up time every day, weekends included.' })
+  else if (life.sleep === 5)
+    steps.push({ title: 'Mention the long sleep', body: 'Ten hours or more a night can be a symptom in itself. It is useful for a doctor to know.' })
+  if (life.exercise !== undefined && life.exercise <= 1)
     steps.push({ title: 'Start with a ten-minute walk', body: 'Regular movement helps with both mood and worry. Short and often is enough to begin.' })
-  if (life.stress === 'High' || life.stress === 'Severe')
+  if (r.gad7 >= 10)
     steps.push({ title: 'Name one thing you can put down', body: 'Pick a single commitment to delay, share or drop this week.' })
   if (r.level === 'Low')
     steps.push({ title: 'Keep what is working', body: 'Notice what helped these two weeks, whether people, routine or rest, and keep room for it.' })

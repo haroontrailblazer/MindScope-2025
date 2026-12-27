@@ -1,9 +1,11 @@
 import { OPTIONS, QUESTIONS, TIMEFRAME } from '../lib/questions'
+import { METRICS } from '../lib/model'
 import { GAD_BANDS, PHQ_BANDS } from '../lib/scoring'
+import { AVERAGE, People } from './Estimate'
 import { Check } from './Icons'
 import { Meter } from './Meter'
 
-export function Home({ onStart }: { onStart: () => void }) {
+export function Home({ onStart, onModel }: { onStart: () => void; onModel: () => void }) {
   return (
     <>
       <section className="hero">
@@ -46,6 +48,17 @@ export function Home({ onStart }: { onStart: () => void }) {
               <Meter name="Worry" test="GAD-7" score={7} max={21} bands={GAD_BANDS} />
             </div>
           </div>
+        </article>
+        <article className="tile span">
+          <div>
+            <h2>It learned from real lives</h2>
+            <p>A small model studied {(METRICS.trainedOn + METRICS.testedOn).toLocaleString('en')} adults to see how sleep, work, money and health go together with mood. Change an answer and see what it says.</p>
+            <button className="dark" onClick={onModel}>Try the model</button>
+          </div>
+          <figure>
+            <People count={AVERAGE} />
+            <figcaption>About {AVERAGE} in 100 US adults report moderate or worse symptoms of depression.</figcaption>
+          </figure>
         </article>
         <article className="tile plain">
           <h2>Private, by design</h2>

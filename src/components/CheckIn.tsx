@@ -1,15 +1,16 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { ACTIVITY, STRESS, type Lifestyle } from '../lib/model'
+import { useEffect, useRef } from 'react'
+import { isComplete, type Lifestyle } from '../lib/lifestyle'
 import { OPTIONS, QUESTIONS, SELF_HARM_INDEX, TIMEFRAME, type Answer } from '../lib/questions'
+import { Days } from './Days'
 import { Check } from './Icons'
 import { SupportLines } from './Support'
 
 interface Props {
   step: number
   answers: readonly (Answer | null)[]
-  life: Lifestyle
+  life: Partial<Lifestyle>
   onAnswer: (value: Answer) => void
-  onLife: (life: Lifestyle) => void
+  onLife: (life: Partial<Lifestyle>) => void
   onNext: () => void
 }
 
@@ -54,7 +55,7 @@ export function CheckIn({ step, answers, life, onAnswer, onLife, onNext }: Props
         <div role="progressbar" aria-label="Check-in progress" aria-valuemin={0} aria-valuemax={QUESTIONS.length + 1} aria-valuenow={step + 1}>
           <i style={{ width: `${((step + 1) / (QUESTIONS.length + 1)) * 100}%` }} />
         </div>
-        <p>{question ? `${step + 1} of ${QUESTIONS.length}` : 'Last step'}</p>
+        <p>{question ? `${step + 1} of ${QUESTIONS.length}` : 'Your days'}</p>
       </div>
       <div className="ask" key={step}>
         {question ? (
@@ -82,37 +83,14 @@ export function CheckIn({ step, answers, life, onAnswer, onLife, onNext }: Props
         ) : (
           <>
             <h1 ref={title} tabIndex={-1}>
-              <span className="stem">These shape the suggestions you get</span> A little about your days
+              <span className="stem">Optional, and separate from your scores</span> A little about your days
             </h1>
-            <div className="slider">
-              <label htmlFor="sleep">Sleep on a usual night</label>
-              <output htmlFor="sleep">{life.sleep} hours</output>
-              <input id="sleep" type="range" min={3} max={12} step={0.5} value={life.sleep} aria-valuetext={`${life.sleep} hours`}
-                style={{ '--at': (life.sleep - 3) / 9 } as CSSProperties}
-                onChange={(e) => onLife({ ...life, sleep: Number(e.target.value) })} />
-            </div>
-            <Segments name="Physical activity" options={ACTIVITY} value={life.activity} onChange={(activity) => onLife({ ...life, activity })} />
-            <Segments name="Stress right now" options={STRESS} value={life.stress} onChange={(stress) => onLife({ ...life, stress })} />
-            <button className="dark" onClick={onNext}>See my results</button>
+            <p className="lead">Answer all ten to see how common low mood is among adults with days like yours. The survey behind it starts at age 20, so skip this if you are younger.</p>
+            <Days life={life} onChange={onLife} />
+            <button className={isComplete(life) ? 'dark' : 'tint'} onClick={onNext}>{isComplete(life) ? 'See my results' : 'Skip to my results'}</button>
           </>
         )}
       </div>
     </section>
-  )
-}
-
-function Segments<T extends string>({ name, options, value, onChange }: { name: string; options: readonly T[]; value: T; onChange: (v: T) => void }) {
-  return (
-    <fieldset className="segments">
-      <legend>{name}</legend>
-      <div style={{ '--at': options.indexOf(value) } as CSSProperties}>
-        {options.map((o) => (
-          <label key={o}>
-            <input type="radio" name={name} checked={value === o} onChange={() => onChange(o)} />
-            <span>{o}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   )
 }

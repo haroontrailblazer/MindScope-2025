@@ -1,24 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import { headline, nextSteps } from '../lib/guidance'
-import type { Lifestyle } from '../lib/model'
+import { answerText, FACTOR_IDS, FACTORS, isComplete, type Lifestyle } from '../lib/lifestyle'
 import { OPTIONS, QUESTIONS, SELF_HARM_INDEX, type Answer } from '../lib/questions'
 import { assess, GAD_BANDS, PHQ_BANDS } from '../lib/scoring'
+import { AVERAGE, estimateInHundred, People, Reasons } from './Estimate'
 import { Down } from './Icons'
 import { Meter } from './Meter'
 import { SupportLines } from './Support'
 
 interface Props {
   answers: readonly Answer[]
-  life: Lifestyle
+  life: Partial<Lifestyle>
   onRestart: () => void
+  onModel: () => void
 }
 
-export function Results({ answers, life, onRestart }: Props) {
-  const r = assess(answers, life)
+export function Results({ answers, life, onRestart, onModel }: Props) {
+  const r = assess(answers)
   const head = headline(r)
   const title = useRef<HTMLHeadingElement>(null)
   const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle')
   const urgent = r.selfHarm || r.level === 'High'
+  // Someone who needs support now shouldn't have to weigh it against a statistic.
+  const count = !urgent && isComplete(life) ? estimateInHundred(life) : null
   // The self-harm answer has its own message above, so it isn't listed as one symptom among others.
   const frequent = QUESTIONS.map((q, i) => ({ text: q.text, value: answers[i]!, i }))
     .filter((a) => a.value >= 2 && a.i !== SELF_HARM_INDEX)
@@ -35,10 +39,11 @@ export function Results({ answers, life, onRestart }: Props) {
       `MindScope check-in, ${new Date().toLocaleDateString(undefined, { dateStyle: 'long' })}`,
       `PHQ-9: ${r.phq9}/27 (${r.phqBand.label})`,
       `GAD-7: ${r.gad7}/21 (${r.gadBand.label})`,
-      `Sleep ${life.sleep} h, activity ${life.activity.toLowerCase()}, stress ${life.stress.toLowerCase()}`,
       '',
       ...QUESTIONS.map((q, i) => `${q.text}: ${OPTIONS[answers[i]!]!.label}`),
-    ].join('\n')
+      '',
+      ...FACTOR_IDS.filter((id) => life[id] !== undefined).map((id) => `${FACTORS[id].label}: ${answerText(id, life)}`),
+    ].join('\n').trim()
     try {
       await navigator.clipboard.writeText(text)
       setCopied('done')
@@ -89,6 +94,17 @@ export function Results({ answers, life, onRestart }: Props) {
         ))}
       </ul>
 
+      {count !== null && isComplete(life) && (
+        <>
+          <h2>What your days suggest</h2>
+          <p className="soft">Of 100 adults with days like yours, about <strong>{count}</strong> report moderate or worse symptoms of depression. The average is {AVERAGE}.</p>
+          <People count={count} />
+          <Reasons life={life} limit={3} />
+          <p className="soft">This looks at your days, not at how you feel. Where it disagrees with your scores, trust your scores.</p>
+          <button className="more" onClick={onModel}>See how the model works</button>
+        </>
+      )}
+
       <h2>Take it with you</h2>
       <p className="soft">Nothing here is saved. Copy a summary to show a doctor. It includes every answer you gave.</p>
       <div className="actions">
@@ -110,7 +126,7 @@ export function Results({ answers, life, onRestart }: Props) {
       </details>
       <details>
         <summary>How this was worked out <Down /></summary>
-        <p className="soft">Each answer is worth 0 to 3 points, and the ranges are the published cut-offs for each questionnaire. The overall message uses the most cautious of three checks: the average of both scores, the higher score on its own, and a small model trained on a synthetic dataset. Any answer about self-harm above “Not at all” always puts support first.</p>
+        <p className="soft">Each answer is worth 0 to 3 points, and the ranges are the published cut-offs for each questionnaire. The overall message uses the more cautious of two checks: the average of both scores, and the higher score on its own. The estimate from your days never changes it, and is left out when your answers call for support. Any answer about self-harm above “Not at all” always puts support first.</p>
       </details>
       <p className="fine">MindScope is for education and self-reflection. It is not a diagnosis or a substitute for professional care.</p>
     </section>

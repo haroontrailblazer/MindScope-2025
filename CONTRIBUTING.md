@@ -10,10 +10,10 @@
 
 ## Acknowledgments
 
-- **Dataset**: Global Mental Health Dataset 2025 (Kaggle)
+- **Dataset**: NHANES 2017 to 2023, US Centers for Disease Control and Prevention
 - **Assessment Tools**: PHQ-9 and GAD-7 (Evidence-based clinical instruments)
 - **Framework**: React and TypeScript, built with Vite
-- **Model**: Logistic regression, written in TypeScript (`scripts/train.ts`)
+- **Model**: Penalised logistic regression, written in TypeScript (`scripts/fit.ts`)
 
 ---
 <br>

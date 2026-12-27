@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "train": "tsx scripts/train.ts"
+    "train": "tsx scripts/train.ts",
+    "data": "tsx scripts/prepare-data.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

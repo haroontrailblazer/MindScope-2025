@@ -1,5 +1,7 @@
-import { LEVELS, predict, type Level, type Lifestyle } from './model'
 import { PHQ_COUNT, QUESTIONS, SELF_HARM_INDEX, type Answer } from './questions'
+
+export const LEVELS = ['Low', 'Moderate', 'High'] as const
+export type Level = (typeof LEVELS)[number]
 
 export interface Band {
   label: string
@@ -25,7 +27,7 @@ export const GAD_BANDS: readonly Band[] = [
 export const bandFor = (bands: readonly Band[], score: number): Band =>
   bands.find((b) => score <= b.to) ?? bands[bands.length - 1]!
 
-/** The dataset's risk label: the mean of both totals. */
+/** The mean of both totals. */
 export function averageRule(phq9: number, gad7: number): Level {
   const mean = (phq9 + gad7) / 2
   return mean < 5 ? 'Low' : mean < 12 ? 'Moderate' : 'High'
@@ -50,7 +52,8 @@ export interface Result {
   selfHarm: boolean
 }
 
-export function assess(answers: readonly Answer[], life: Lifestyle): Result {
+/** Only the questionnaires decide the level. The lifestyle model has no say in it. */
+export function assess(answers: readonly Answer[]): Result {
   if (answers.length !== QUESTIONS.length) throw new Error('Every question needs an answer')
   const sum = (xs: readonly Answer[]) => xs.reduce<number>((a, b) => a + b, 0)
   const phq9 = sum(answers.slice(0, PHQ_COUNT))
@@ -62,9 +65,7 @@ export function assess(answers: readonly Answer[], life: Lifestyle): Result {
     phqBand: bandFor(PHQ_BANDS, phq9),
     gadBand: bandFor(GAD_BANDS, gad7),
     selfHarm,
-    // The most cautious signal wins: the model can raise the level, never lower it.
-    level: selfHarm
-      ? 'High'
-      : highest(averageRule(phq9, gad7), scaleFloor(phq9, gad7), predict(phq9, gad7, life)),
+    // The most cautious rule wins.
+    level: selfHarm ? 'High' : highest(averageRule(phq9, gad7), scaleFloor(phq9, gad7)),
   }
 }
