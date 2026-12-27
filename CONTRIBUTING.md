@@ -12,16 +12,15 @@
 
 - **Dataset**: Global Mental Health Dataset 2025 (Kaggle)
 - **Assessment Tools**: PHQ-9 and GAD-7 (Evidence-based clinical instruments)
-- **Framework**: Streamlit (Amazing web app framework)
-- **ML Library**: Scikit-learn (Excellent machine learning tools)
+- **Framework**: React and TypeScript, built with Vite
+- **Model**: Logistic regression, written in TypeScript (`scripts/train.ts`)
 
 ---
 <br>
 
 ## Support
 
-- **Documentation**: See SETUP_GUIDE.md for detailed instructions
-- **Quick Start**: See QUICK_REFERENCE.md for development tips
+- **Documentation**: See README.md
 - **Issues**: Report bugs or suggest features
 - **Discussion**: Open for collaboration and feedback
 
@@ -49,7 +48,6 @@ This project demonstrates:
 - **AI-Powered**: Machine learning for risk prediction
 - **User-Friendly**: Intuitive interface for non-technical users
 - **Privacy-First**: Local processing, no data transmission
-- **Comprehensive**: 96+ personalized recommendations
 - **Production-Ready**: Ready to deploy and share
 
 ---
@@ -74,8 +72,7 @@ Contributions welcome! Areas for enhancement:
 
 ### v1.0.0 (Current Release)
 - Complete ML model training pipeline
-- Interactive Streamlit web app
+- Interactive TypeScript web app
 - PHQ-9 & GAD-7 assessment tools
-- 96+ personalized solutions
 - Production-ready deployment
 - Comprehensive documentation
