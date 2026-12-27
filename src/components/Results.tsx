@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { headline, nextSteps } from '../lib/guidance'
 import type { Lifestyle } from '../lib/model'
-import { OPTIONS, PHQ_COUNT, QUESTIONS, type Answer } from '../lib/questions'
-import { assess, GAD_BANDS, PHQ_BANDS, type Band } from '../lib/scoring'
-import { Sun } from './Sun'
+import { OPTIONS, QUESTIONS, SELF_HARM_INDEX, type Answer } from '../lib/questions'
+import { assess, GAD_BANDS, PHQ_BANDS } from '../lib/scoring'
+import { Down } from './Icons'
+import { Meter } from './Meter'
 import { SupportLines } from './Support'
 
 interface Props {
@@ -18,6 +19,11 @@ export function Results({ answers, life, onRestart }: Props) {
   const title = useRef<HTMLHeadingElement>(null)
   const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle')
   const urgent = r.selfHarm || r.level === 'High'
+  // The self-harm answer has its own message above, so it isn't listed as one symptom among others.
+  const frequent = QUESTIONS.map((q, i) => ({ text: q.text, value: answers[i]!, i }))
+    .filter((a) => a.value >= 2 && a.i !== SELF_HARM_INDEX)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 5)
 
   useEffect(() => {
     title.current?.focus({ preventScroll: true })
@@ -42,94 +48,71 @@ export function Results({ answers, life, onRestart }: Props) {
   }
 
   return (
-    <section className="results">
-      <div className="verdict">
-        <div>
-          <h1 ref={title} tabIndex={-1}>{head.title}</h1>
-          <p>{head.body}</p>
-        </div>
-        <Sun answers={answers} label={`Your sixteen answers drawn as rays. Mood ${r.phq9} of 27, worry ${r.gad7} of 21.`} />
-      </div>
+    <section className="sheet results">
+      <h1 ref={title} tabIndex={-1}>{head.title}</h1>
+      <p className="lead">{head.body}</p>
 
       {urgent && (
-        <div className="band urgent">
-          <h2>{r.selfHarm ? 'Reach one of these now' : 'If it gets too heavy, call'}</h2>
+        <aside className="care">
+          <h2>{r.selfHarm ? 'Reach one of these now' : 'If it gets too heavy'}</h2>
           <SupportLines id="region-results" />
-        </div>
+        </aside>
       )}
 
-      <div className="band scores">
-        <Scale tone="blue" name="Mood" test="PHQ-9" score={r.phq9} max={27} bands={PHQ_BANDS} band={r.phqBand} />
-        <Scale tone="coral" name="Worry" test="GAD-7" score={r.gad7} max={21} bands={GAD_BANDS} band={r.gadBand} />
+      <h2>Your scores</h2>
+      <div className="scores">
+        <Meter name="Mood" test="PHQ-9" score={r.phq9} max={27} bands={PHQ_BANDS} />
+        <Meter name="Worry" test="GAD-7" score={r.gad7} max={21} bands={GAD_BANDS} />
       </div>
 
-      <div className="band next">
-        <h2>What to do next</h2>
-        <ol>
-          {nextSteps(r, life).map((s) => (
-            <li key={s.title}>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
+      {frequent.length > 0 && (
+        <>
+          <h2>What came up most</h2>
+          <ul className="rows">
+            {frequent.map((a) => (
+              <li key={a.i}>
+                <p>{a.text}</p>
+                <span>{OPTIONS[a.value]!.label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h2>What to do next</h2>
+      <ul className="rows steps">
+        {nextSteps(r, life).map((s) => (
+          <li key={s.title}>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Take it with you</h2>
+      <p className="soft">Nothing here is saved. Copy a summary to show a doctor. It includes every answer you gave.</p>
+      <div className="actions">
+        <button className="dark" onClick={copy}>{copied === 'done' ? 'Copied' : 'Copy summary'}</button>
+        <button className="tint" onClick={onRestart}>Start again</button>
+      </div>
+      <p role="status" className="soft">{copied === 'failed' && 'Your browser blocked copying. Open “All your answers” and select the text instead.'}</p>
+
+      <details>
+        <summary>All your answers <Down /></summary>
+        <ul className="rows">
+          {QUESTIONS.map((q, i) => (
+            <li key={i}>
+              <p>{q.text}</p>
+              <span>{OPTIONS[answers[i]!]!.label}</span>
             </li>
           ))}
-        </ol>
-      </div>
-
-      <div className="band keep">
-        <div>
-          <h2>Take this with you</h2>
-          <p>Nothing here is saved, so copy a summary if you want to show a doctor. It includes every answer you gave.</p>
-          <div className="move">
-            <button className="primary" onClick={copy}>{copied === 'done' ? 'Copied' : 'Copy my summary'}</button>
-            <button className="quiet" onClick={onRestart}>Clear and start again</button>
-          </div>
-          <p role="status" className="note">{copied === 'failed' && 'Your browser blocked copying. Open your answers below and select the text instead.'}</p>
-        </div>
-        <details>
-          <summary>Your answers</summary>
-          <table>
-            <tbody>
-              {QUESTIONS.map((q, i) => (
-                <tr key={i} className={i < PHQ_COUNT ? 'phq9' : 'gad7'}>
-                  <th scope="row">{q.text}</th>
-                  <td>{OPTIONS[answers[i]!]!.label}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-        <details>
-          <summary>How this was worked out</summary>
-          <p>Each answer is worth 0 to 3 points, and the ranges above are the published cut-offs for each questionnaire. The overall message uses the most cautious of three checks: the average of both scores, the higher score on its own, and a small model trained on a synthetic dataset. Any answer about self-harm above “Not at all” always puts support first.</p>
-        </details>
-      </div>
+        </ul>
+      </details>
+      <details>
+        <summary>How this was worked out <Down /></summary>
+        <p className="soft">Each answer is worth 0 to 3 points, and the ranges are the published cut-offs for each questionnaire. The overall message uses the most cautious of three checks: the average of both scores, the higher score on its own, and a small model trained on a synthetic dataset. Any answer about self-harm above “Not at all” always puts support first.</p>
+      </details>
+      <p className="fine">MindScope is for education and self-reflection. It is not a diagnosis or a substitute for professional care.</p>
     </section>
-  )
-}
-
-interface ScaleProps {
-  tone: 'blue' | 'coral'
-  name: string
-  test: string
-  score: number
-  max: number
-  bands: readonly Band[]
-  band: Band
-}
-
-function Scale({ tone, name, test, score, max, bands, band }: ScaleProps) {
-  return (
-    <article className={`scale ${tone}`}>
-      <h2>{name} <span>{test}</span></h2>
-      <p className="figure"><b>{score}</b> of {max}</p>
-      <p className="band-name">{band.label}</p>
-      <div className="meter" aria-hidden="true">
-        {bands.map((b) => (
-          <i key={b.label} style={{ flexGrow: b.to - b.from + 1 }} data-on={b === band || undefined} />
-        ))}
-        <em style={{ left: `${((score + 0.5) / (max + 1)) * 100}%` }} />
-      </div>
-      <p className="range">{band.label} runs from {band.from} to {band.to}</p>
-    </article>
   )
 }

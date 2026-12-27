@@ -1,6 +1,6 @@
 # MindScope
 
-A private two-week check-in for mood and worry. It asks the PHQ-9 (depression) and GAD-7 (anxiety) questions one at a time, draws your answers as a sun with sixteen rays, and gives you scores a doctor will recognise along with a few next steps.
+A private two-week check-in for mood and worry. It asks the PHQ-9 (depression) and GAD-7 (anxiety) questions one at a time while dawn breaks over a lake, then gives you scores a doctor will recognise along with a few next steps.
 
 It is a TypeScript app that runs entirely in the browser. There is no server, account, tracking or storage.
 
@@ -55,11 +55,16 @@ The combined level is this project's own rule, not a clinically validated measur
 
 It scores 100% on the 500 held-out rows, against 50.6% for always guessing the commonest level. **That is not evidence of clinical accuracy.** The dataset has no risk label, so the label is computed from the two scores, and the model is given those same scores. It is relearning a known formula. The project shows a full training and inference pipeline, not a medical finding.
 
+## The scene
+
+The lake is one fragment shader drawn live in the browser. Its time of day follows your progress through the questions, not your answers, so it never passes judgement. It runs at 30 frames a second, lowers its resolution on slower devices, pauses off screen, holds still when reduced motion is on, and falls back to a still image without WebGL.
+
 ## Project layout
 
 ```text
 src/lib/          questions, scoring, model, guidance, helplines, tests
-src/components/   Home, CheckIn, Results, Support, Sun
+src/components/   Home, CheckIn, Results, Support, Scene
+src/lib/shader.ts the lake: a WebGL scene driven by check-in progress
 scripts/train.ts  model training
 Data/             dataset and the original exploratory notebook
 ```

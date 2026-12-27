@@ -1,59 +1,60 @@
-import type { Answer } from '../lib/questions'
-import { Sun } from './Sun'
-
-const SAMPLE: Answer[] = [2, 1, 3, 2, 1, 2, 1, 0, 0, 2, 3, 2, 1, 1, 2, 1]
+import { OPTIONS, QUESTIONS, TIMEFRAME } from '../lib/questions'
+import { GAD_BANDS, PHQ_BANDS } from '../lib/scoring'
+import { Check } from './Icons'
+import { Meter } from './Meter'
 
 export function Home({ onStart }: { onStart: () => void }) {
   return (
     <>
       <section className="hero">
-        <div className="scene">
-          <Sun answers={SAMPLE} />
-          <svg className="hills" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
-            <path className="far" d="M0 150C180 60 330 70 520 130s380 70 680-50v220H0z" />
-            <path className="mid" d="M0 215c220-90 420-40 600 0s400 20 600-70v155H0z" />
-            <path className="near" d="M0 245c260 40 420-50 700-20s360 40 500 10v65H0z" />
-          </svg>
+        <div>
+          <h1>How have you been, really?</h1>
+          <p>A private check-in for mood and worry, built on the questionnaires doctors use.</p>
         </div>
-        <div className="intro">
-          <h1>How have the last two weeks really been?</h1>
-          <p>A private check-in on mood and worry, using the same two questionnaires many doctors use.</p>
-          <button className="primary" onClick={onStart}>Start the check-in</button>
-          <small>About three minutes. Your answers never leave this device.</small>
+        <div className="begin">
+          <button className="light" onClick={onStart}>Begin</button>
+          <small>About three minutes. Your answers stay on this device.</small>
         </div>
       </section>
 
-      <section className="band how">
-        <h2>Sixteen questions, sixteen rays</h2>
-        <div className="pair">
-          <div>
-            <h3 className="blue">Nine about mood</h3>
-            <p>The PHQ-9 asks about interest, energy, sleep and how you see yourself. It scores from 0 to 27.</p>
+      <section className="tour">
+        <article className="tile">
+          <h2>One question at a time</h2>
+          <p>Sixteen short questions about your last two weeks. Dawn breaks over the lake as you go.</p>
+          <div className="phone" aria-hidden="true">
+            <div className="view dawn" />
+            <div className="page">
+              <span className="stem">{TIMEFRAME}</span>
+              <b>{QUESTIONS[3]!.text}</b>
+              {OPTIONS.map((o) => (
+                <span key={o.value} className="option" data-on={o.value === 1 || undefined}>
+                  {o.label}
+                  <i>{o.value === 1 && <Check />}</i>
+                </span>
+              ))}
+            </div>
           </div>
-          <div>
-            <h3 className="coral">Seven about worry</h3>
-            <p>The GAD-7 asks about nerves, restlessness and trouble relaxing. It scores from 0 to 21.</p>
+        </article>
+        <article className="tile">
+          <h2>Results you can use</h2>
+          <p>Two scores a doctor will recognise, what came up most, and what to do next.</p>
+          <div className="phone" aria-hidden="true">
+            <div className="view morning" />
+            <div className="page">
+              <b>Something is weighing on you</b>
+              <Meter name="Mood" test="PHQ-9" score={11} max={27} bands={PHQ_BANDS} />
+              <Meter name="Worry" test="GAD-7" score={7} max={21} bands={GAD_BANDS} />
+            </div>
           </div>
-        </div>
-        <p className="wide">Each answer draws a ray, and the longer it is, the more often you have felt that way. Three short questions on sleep, movement and stress then shape the suggestions you get at the end.</p>
-      </section>
-
-      <section className="band honest">
-        <h2>What this can and can’t tell you</h2>
-        <dl>
-          <div>
-            <dt>It can give you a starting point</dt>
-            <dd>You get two scores a doctor will recognise, what they mean, and a few sensible next steps.</dd>
-          </div>
-          <div>
-            <dt>It can’t diagnose you</dt>
-            <dd>Only a professional who has talked with you can do that. MindScope is an educational project, not a medical device.</dd>
-          </div>
-          <div>
-            <dt>It keeps nothing</dt>
-            <dd>There is no account and nothing is saved. Close the tab and your answers are gone.</dd>
-          </div>
-        </dl>
+        </article>
+        <article className="tile plain">
+          <h2>Private, by design</h2>
+          <p>There is no account and nothing is stored. Your answers are scored on your device and disappear when you close the page.</p>
+        </article>
+        <article className="tile plain">
+          <h2>A starting point, not a diagnosis</h2>
+          <p>Only a professional who has talked with you can diagnose. MindScope is an educational project that helps you start that conversation.</p>
+        </article>
       </section>
     </>
   )

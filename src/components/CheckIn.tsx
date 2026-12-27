@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { ACTIVITY, STRESS, type Lifestyle } from '../lib/model'
-import { OPTIONS, PHQ_COUNT, QUESTIONS, SELF_HARM_INDEX, TIMEFRAME, type Answer } from '../lib/questions'
-import { Sun } from './Sun'
+import { OPTIONS, QUESTIONS, SELF_HARM_INDEX, TIMEFRAME, type Answer } from '../lib/questions'
+import { Check } from './Icons'
 import { SupportLines } from './Support'
 
 interface Props {
@@ -11,12 +11,11 @@ interface Props {
   onAnswer: (value: Answer) => void
   onLife: (life: Lifestyle) => void
   onNext: () => void
-  onBack: () => void
 }
 
-const ADVANCE_MS = 380
+const ADVANCE_MS = 420
 
-export function CheckIn({ step, answers, life, onAnswer, onLife, onNext, onBack }: Props) {
+export function CheckIn({ step, answers, life, onAnswer, onLife, onNext }: Props) {
   const timer = useRef<number>(undefined)
   const title = useRef<HTMLHeadingElement>(null)
   const question = QUESTIONS[step]
@@ -50,56 +49,53 @@ export function CheckIn({ step, answers, life, onAnswer, onLife, onNext, onBack 
   })
 
   return (
-    <section className="checkin">
-      <div className="stage">
-        <Sun answers={answers} current={question ? step : undefined} />
+    <section className="sheet">
+      <div className="progress">
+        <div role="progressbar" aria-label="Check-in progress" aria-valuemin={0} aria-valuemax={QUESTIONS.length + 1} aria-valuenow={step + 1}>
+          <i style={{ width: `${((step + 1) / (QUESTIONS.length + 1)) * 100}%` }} />
+        </div>
+        <p>{question ? `${step + 1} of ${QUESTIONS.length}` : 'Last step'}</p>
       </div>
       <div className="ask" key={step}>
         {question ? (
           <>
-            <p className={`where ${question.scale === 'phq9' ? 'blue' : 'coral'}`}>
-              {question.scale === 'phq9' ? `Mood, ${step + 1} of ${PHQ_COUNT}` : `Worry, ${step - PHQ_COUNT + 1} of ${QUESTIONS.length - PHQ_COUNT}`}
-            </p>
             <h1 ref={title} tabIndex={-1} className={question.text.length > 90 ? 'long' : undefined}>
-              <span>{TIMEFRAME}</span> {question.text}
+              <span className="stem">{TIMEFRAME}</span> {question.text}
             </h1>
             <div className="options" role="group" aria-label="How often">
               {OPTIONS.map((o) => (
-                <button key={o.value} className={question.scale} aria-pressed={chosen === o.value} onClick={() => choose(o.value)}>
-                  <i style={{ width: 8 + o.value * 14 }} />
+                <button key={o.value} className="option" aria-pressed={chosen === o.value} onClick={() => choose(o.value)}>
                   {o.label}
+                  <i><Check /></i>
                 </button>
               ))}
             </div>
             {needsSupport && (
               <aside className="care" role="status">
-                <h2>Thank you for being honest about that</h2>
+                <h2>Thank you for being honest</h2>
                 <p>You don’t have to finish this first. Someone can talk with you right now.</p>
                 <SupportLines id="region-care" />
               </aside>
             )}
+            {chosen !== null && <button className="dark" onClick={onNext}>Continue</button>}
           </>
         ) : (
           <>
-            <p className="where">Last step</p>
-            <h1 ref={title} tabIndex={-1}>A little about your days</h1>
-            <label className="slider" htmlFor="sleep">
-              <span>Sleep on a usual night</span>
+            <h1 ref={title} tabIndex={-1}>
+              <span className="stem">These shape the suggestions you get</span> A little about your days
+            </h1>
+            <div className="slider">
+              <label htmlFor="sleep">Sleep on a usual night</label>
               <output htmlFor="sleep">{life.sleep} hours</output>
               <input id="sleep" type="range" min={3} max={12} step={0.5} value={life.sleep} aria-valuetext={`${life.sleep} hours`}
-                style={{ '--fill': `${((life.sleep - 3) / 9) * 100}%` } as React.CSSProperties}
+                style={{ '--at': (life.sleep - 3) / 9 } as CSSProperties}
                 onChange={(e) => onLife({ ...life, sleep: Number(e.target.value) })} />
-            </label>
+            </div>
             <Segments name="Physical activity" options={ACTIVITY} value={life.activity} onChange={(activity) => onLife({ ...life, activity })} />
             <Segments name="Stress right now" options={STRESS} value={life.stress} onChange={(stress) => onLife({ ...life, stress })} />
+            <button className="dark" onClick={onNext}>See my results</button>
           </>
         )}
-        <div className="move">
-          <button className="quiet" onClick={onBack}>Back</button>
-          {(chosen !== null || !question) && (
-            <button className="primary" onClick={onNext}>{question ? 'Continue' : 'See my results'}</button>
-          )}
-        </div>
       </div>
     </section>
   )
@@ -109,7 +105,7 @@ function Segments<T extends string>({ name, options, value, onChange }: { name: 
   return (
     <fieldset className="segments">
       <legend>{name}</legend>
-      <div>
+      <div style={{ '--at': options.indexOf(value) } as CSSProperties}>
         {options.map((o) => (
           <label key={o}>
             <input type="radio" name={name} checked={value === o} onChange={() => onChange(o)} />

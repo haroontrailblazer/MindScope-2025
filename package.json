@@ -14,7 +14,7 @@
     "train": "tsx scripts/train.ts"
   },
   "dependencies": {
-    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

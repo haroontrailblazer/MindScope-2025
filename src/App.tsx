@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CheckIn } from './components/CheckIn'
 import { Home } from './components/Home'
+import { Back, Mark } from './components/Icons'
 import { Results } from './components/Results'
+import { Scene } from './components/Scene'
 import { SupportDialog } from './components/Support'
 import type { Lifestyle } from './lib/model'
 import { QUESTIONS, type Answer } from './lib/questions'
@@ -49,12 +51,18 @@ export function App() {
 
   // Going forward through history after clearing must not land on an empty result.
   const shown: View = view === 'results' && !complete ? 'home' : view
+  const light = shown === 'home' ? 0.42 : shown === 'results' ? 0.9 : 0.06 + (shown / LAST) * 0.74
 
   return (
-    <>
-      <header data-view={typeof shown === 'number' ? 'step' : shown}>
-        <button className="brand" onClick={home} aria-label="MindScope home">MindScope</button>
-        <button className="help" onClick={() => setSupport(true)}>Talk to someone</button>
+    <div className={shown === 'home' ? 'layout landing' : 'layout split'}>
+      <Scene light={light} view={shown === 'home' ? 'home' : 'app'} />
+      <header>
+        {typeof shown === 'number' ? (
+          <button className="glass round" onClick={() => history.back()} aria-label="Back"><Back /></button>
+        ) : (
+          <button className="brand" onClick={home} aria-label="MindScope home"><Mark />MindScope</button>
+        )}
+        <button className="glass" onClick={() => setSupport(true)}>Talk to someone</button>
       </header>
       <main>
         {shown === 'home' && <Home onStart={start} />}
@@ -70,20 +78,17 @@ export function App() {
               const missing = answers.indexOf(null)
               go(missing === -1 ? 'results' : missing)
             }}
-            onBack={() => history.back()}
           />
         )}
         {shown === 'results' && <Results answers={answers as Answer[]} life={life} onRestart={start} />}
       </main>
-      {typeof shown !== 'number' && (
+      {shown === 'home' && (
         <footer>
-          <p>MindScope is for education and self-reflection. It is not a diagnosis or a substitute for professional care.</p>
-          <p>
-            Built by <a href="https://haroon.pro">Haroon K M</a>. <a href="https://github.com/haroontrailblazer/MindScope-2025">Source on GitHub</a>
-          </p>
+          <p>Built by <a href="https://haroon.pro">Haroon K M</a></p>
+          <p><a href="https://github.com/haroontrailblazer/MindScope-2025">Source on GitHub</a></p>
         </footer>
       )}
       <SupportDialog open={support} onClose={() => setSupport(false)} />
-    </>
+    </div>
   )
 }
